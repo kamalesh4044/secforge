@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+*.env
+.env.*
+
+# Data (reproducible via secforge prepare)
+data/raw/*
+!data/raw/seed_examples.jsonl
+data/processed/*
+!data/processed/.gitkeep
+
+# Models and artifacts (can be large)
+models/
+outputs/
+runs/
+
+# Notebooks may contain local paths
+colab/.ipynb_checkpoints/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+wandb/
