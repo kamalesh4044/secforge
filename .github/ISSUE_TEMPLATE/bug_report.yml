@@ -1,0 +1,64 @@
+name: Bug report
+description: Something is broken or not working as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please fill in as much as you can — the more context, the faster it gets fixed.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `secforge --version` (or commit SHA if you're on `main`).
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect to happen, and what actually happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands you ran, in order.
+      placeholder: |
+        1. `pip install -e ".[dev]"`
+        2. `secforge prepare --local data/raw/seed_examples.jsonl --out data/processed`
+        3. ...
+      render: bash
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / traceback
+      description: Paste the full error output. If it's long, use a paste service.
+      render: shell
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      description: Where did this happen?
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Colab
+        - GitHub Actions
+      multiple: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else?
+      description: GPU/VRAM, model and dataset used, screenshots, links — whatever helps.
