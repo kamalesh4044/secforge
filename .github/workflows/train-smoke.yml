@@ -1,0 +1,68 @@
+name: Train smoke test (CPU)
+
+# Validates the full training pipeline end-to-end on a free CPU runner using a
+# tiny model (SmolLM2-135M) and a couple of steps. This is intentionally
+# limited: heavy training happens on Colab (see colab/train.ipynb) or on a
+# machine with a GPU.
+#
+# Triggers:
+#   - manually (workflow_dispatch)
+#   - pushes touching training/model code on main
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/secforge/train.py"
+      - "src/secforge/model.py"
+      - "src/secforge/merge.py"
+      - "src/secforge/data/**"
+      - "pyproject.toml"
+      - "requirements.txt"
+
+concurrency:
+  group: train-smoke
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  smoke:
+    name: CPU train smoke (2 steps, 135M model)
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[train,dev]"
+
+      - name: Prepare smoke dataset
+        run: |
+          python -m secforge prepare --local data/raw/seed_examples.jsonl --out data/processed
+
+      - name: Train (smoke)
+        run: |
+          python -m secforge train \
+            --model HuggingFaceTB/SmolLM2-135M-Instruct \
+            --max-seq 256 \
+            --max-steps 2 \
+            --batch 1 \
+            --grad-acc 1 \
+            --no-4bit \
+            --dtype fp32 \
+            --out models/smoke-adapter
+
+      - name: Verify adapter artifacts
+        run: |
+          test -f models/smoke-adapter/adapter_config.json
+          test -f models/smoke-adapter/adapter_model.safetensors
